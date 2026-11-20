@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 720" width="980" height="720" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#009eee"/>
+    </marker>
+    <style>
+      .t  { font-size: 14px; font-weight: 600; fill: #252626; }
+      .s  { font-size: 12px; fill: #5f6368; }
+      .h  { font-size: 13px; font-weight: 700; fill: #009eee; letter-spacing: 0.08em; }
+      .ln { stroke: #009eee; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+      .trg { fill: #f1f3f4; stroke: #9aa0a6; }
+      .gas { fill: #e6f5fd; stroke: #009eee; }
+      .svc { fill: #f3f8e6; stroke: #88ba00; }
+      .pill { fill: #ffffff; stroke: #9aa0a6; }
+      .p  { font-size: 12px; fill: #252626; }
+    </style>
+  </defs>
+
+  <rect width="980" height="720" fill="#ffffff"/>
+  <text x="20" y="34" font-size="20" font-weight="700" fill="#252626">AMR Delivery PMO: architecture</text>
+  <text x="20" y="54" class="s">Google Sheets + Apps Script. All data fictional.</text>
+
+  <!-- column headings -->
+  <text x="20"  y="86" class="h">WHO / TRIGGER</text>
+  <text x="300" y="86" class="h">APPS SCRIPT</text>
+  <text x="660" y="86" class="h">GOOGLE SERVICES</text>
+
+  <!-- triggers -->
+  <g>
+    <rect class="trg" x="20" y="100" width="190" height="56" rx="8"/>
+    <text x="34" y="124" class="t">PM · PMO menu</text><text x="34" y="143" class="s">“New project” dialog, 7 fields</text>
+    <rect class="trg" x="20" y="180" width="190" height="56" rx="8"/>
+    <text x="34" y="204" class="t">PM · Google Form</text><text x="34" y="223" class="s">on-site support request</text>
+    <rect class="trg" x="20" y="260" width="190" height="56" rx="8"/>
+    <text x="34" y="284" class="t">CS sets “Registered”</text><text x="34" y="303" class="s">installable onEdit trigger</text>
+    <rect class="trg" x="20" y="340" width="190" height="56" rx="8"/>
+    <text x="34" y="364" class="t">Anyone edits sheet</text><text x="34" y="383" class="s">simple onEdit trigger</text>
+    <rect class="trg" x="20" y="420" width="190" height="56" rx="8"/>
+    <text x="34" y="444" class="t">Manager · browser</text><text x="34" y="463" class="s">no sheet access needed</text>
+    <rect class="trg" x="20" y="500" width="190" height="56" rx="8"/>
+    <text x="34" y="524" class="t">PMO menu · Refresh</text><text x="34" y="543" class="s">or after any change</text>
+  </g>
+
+  <!-- apps script modules -->
+  <g>
+    <rect class="gas" x="300" y="100" width="270" height="56" rx="8"/>
+    <text x="314" y="124" class="t">Projects.gs</text><text x="314" y="143" class="s">ID under lock · working-day schedule</text>
+    <rect class="gas" x="300" y="180" width="270" height="56" rx="8"/>
+    <text x="314" y="204" class="t">Support.gs · onSupportFormSubmit</text><text x="314" y="223" class="s">log request · per diem + hotel + km</text>
+    <rect class="gas" x="300" y="260" width="270" height="56" rx="8"/>
+    <text x="314" y="284" class="t">Support.gs · onHubEditInstalled</text><text x="314" y="303" class="s">delegate briefing + calendar</text>
+    <rect class="gas" x="300" y="340" width="270" height="56" rx="8"/>
+    <text x="314" y="364" class="t">Menu.gs · onEdit</text><text x="314" y="383" class="s">Done → 100 % · risk score P × I</text>
+    <rect class="gas" x="300" y="420" width="270" height="56" rx="8"/>
+    <text x="314" y="444" class="t">WebApp.gs · doGet</text><text x="314" y="463" class="s">HtmlService page, re-polls every 60 s</text>
+    <rect class="gas" x="300" y="500" width="270" height="56" rx="8"/>
+    <text x="314" y="524" class="t">Dashboard.gs · refreshAll</text><text x="314" y="543" class="s">rule-based health · Gantt timeline</text>
+  </g>
+
+  <!-- trigger → module -->
+  <path class="ln" d="M210,128 H296"/>
+  <path class="ln" d="M210,208 H296"/>
+  <path class="ln" d="M210,288 H296"/>
+  <path class="ln" d="M210,368 H296"/>
+  <path class="ln" d="M210,448 H296"/>
+  <path class="ln" d="M210,528 H296"/>
+
+  <!-- services -->
+  <g>
+    <rect class="svc" x="660" y="100" width="300" height="56" rx="8"/>
+    <text x="674" y="124" class="t">Google Drive · Docs · Sheets</text><text x="674" y="143" class="s">7 folders · Project Charter · SAT checklist</text>
+    <rect class="svc" x="660" y="180" width="300" height="56" rx="8"/>
+    <text x="674" y="204" class="t">Google Maps</text><text x="674" y="223" class="s">driving distance (straight-line fallback)</text>
+
+    <rect x="660" y="260" width="300" height="148" rx="8" fill="#ffffff" stroke="#88ba00" stroke-width="2.5"/>
+    <text x="674" y="286" class="t">Notify.gs · one gateway</text>
+    <text x="674" y="308" class="s">every email + Slack message goes here</text>
+    <text x="674" y="332" class="p">→ Gmail (HTML emails)</text>
+    <text x="674" y="352" class="p">→ Slack incoming webhook</text>
+    <text x="674" y="372" class="p">→ Log tab (audit trail)</text>
+    <text x="674" y="396" class="s">DEMO_MODE: all mail to one inbox + banner</text>
+
+    <rect class="svc" x="660" y="428" width="300" height="56" rx="8"/>
+    <text x="674" y="452" class="t">Google Calendar</text><text x="674" y="471" class="s">site visit event for the delegate</text>
+  </g>
+
+  <!-- module → service -->
+  <path class="ln" d="M570,128 H656"/>
+  <path class="ln" d="M570,208 H656"/>
+  <path class="ln" d="M570,136 C615,136 610,290 656,290"/>
+  <path class="ln" d="M570,216 C615,216 615,318 656,318"/>
+  <path class="ln" d="M570,288 C610,288 615,346 656,346"/>
+  <path class="ln" d="M570,296 C620,296 610,456 656,456"/>
+
+  <!-- sheet hub -->
+  <rect x="20" y="600" width="940" height="100" rx="10" fill="#252626"/>
+  <text x="38" y="628" font-size="15" font-weight="700" fill="#ffffff">Google Sheet: single source of truth</text>
+  <text x="38" y="647" font-size="12" fill="#c4c7c5">every module reads and writes columns by header name, so PMs can reorder or add columns safely</text>
+  <g>
+    <rect class="pill" x="38"  y="660" width="72"  height="26" rx="13"/><text x="74"  y="677" class="p" text-anchor="middle">Projects</text>
+    <rect class="pill" x="118" y="660" width="86"  height="26" rx="13"/><text x="161" y="677" class="p" text-anchor="middle">Milestones</text>
+    <rect class="pill" x="212" y="660" width="58"  height="26" rx="13"/><text x="241" y="677" class="p" text-anchor="middle">Risks</text>
+    <rect class="pill" x="278" y="660" width="124" height="26" rx="13"/><text x="340" y="677" class="p" text-anchor="middle">Support Requests</text>
+    <rect class="pill" x="410" y="660" width="64"  height="26" rx="13"/><text x="442" y="677" class="p" text-anchor="middle">People</text>
+    <rect class="pill" x="482" y="660" width="148" height="26" rx="13"/><text x="556" y="677" class="p" text-anchor="middle">Config (rules, rates)</text>
+    <rect class="pill" x="638" y="660" width="50"  height="26" rx="13"/><text x="663" y="677" class="p" text-anchor="middle">Log</text>
+    <rect class="pill" x="696" y="660" width="88"  height="26" rx="13"/><text x="740" y="677" class="p" text-anchor="middle">Dashboard</text>
+    <rect class="pill" x="792" y="660" width="80"  height="26" rx="13"/><text x="832" y="677" class="p" text-anchor="middle">Timeline</text>
+  </g>
+
+  <!-- modules ↔ sheet -->
+  <path class="ln" d="M435,560 V596" style="marker-start:url(#a)"/>
+  <text x="446" y="584" class="s">read / write in bulk</text>
+</svg>

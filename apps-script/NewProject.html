@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Palette: graphite #252626, cool greys, sky-blue #009eee, lime #88ba00 */
+    :root { --graphite: #252626; --ink-2: #4b4c4d; --muted: #6b6e70; --line: #dee3e5; --soft: #f0f5f7;
+            --blue: #009eee; --blue-dark: #0086cc; --lime: #88ba00; }
+    * { box-sizing: border-box; }
+    body { font: 13px/1.45 Poppins, Arial, sans-serif; color: var(--graphite); margin: 0; padding: 0 4px; }
+    .intro { background: var(--graphite); color: #fff; border-radius: 6px; padding: 12px 14px; margin-bottom: 6px;
+             border-left: 4px solid var(--blue); }
+    .intro b { font-family: Montserrat, Arial, sans-serif; font-size: 14px; letter-spacing: .01em; }
+    .intro span { display: block; color: #c6cacc; font-size: 12px; margin-top: 2px; }
+    label { display: block; font: 600 12px Montserrat, Arial, sans-serif; color: var(--ink-2); margin: 10px 0 4px;
+            text-transform: uppercase; letter-spacing: .04em; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; font: inherit;
+                    background: #fff; color: var(--graphite); }
+    input:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,158,238,.15); }
+    .row { display: flex; gap: 10px; } .row > div { flex: 1; }
+    .hint { color: var(--muted); font-size: 12px; margin: 12px 0 0; padding: 8px 10px; background: var(--soft); border-radius: 4px; }
+    .hint i { color: var(--lime); font-style: normal; font-weight: 700; }
+    button { margin-top: 14px; width: 100%; background: var(--blue); color: #fff; border: 0; padding: 10px 16px; border-radius: 4px;
+             font: 600 13px Montserrat, Arial, sans-serif; letter-spacing: .03em; cursor: pointer; }
+    button:hover { background: var(--blue-dark); }
+    button:disabled { background: #c6cacc; cursor: default; }
+    #status { margin-top: 12px; }
+    .ok { background: #f3f9e6; border-left: 4px solid var(--lime); padding: 10px 12px; border-radius: 4px; }
+    .err { background: #fdecea; border-left: 4px solid #d03b3b; padding: 10px 12px; border-radius: 4px; }
+    .busy { color: var(--muted); }
+    a { color: var(--blue); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="intro"><b>New AMR project</b><span>One click: Drive folders, charter, SAT checklist, schedule and PM notification.</span></div>
+  <form id="f" onsubmit="submitForm(event)">
+    <label>Client</label>
+    <input name="client" required placeholder="e.g. Baltic Sports Retail">
+    <div class="row">
+      <div><label>Site city</label>
+        <select name="city" required><? cities.forEach(function (c) { ?><option><?= c ?></option><? }); ?></select></div>
+      <div><label>AMR count</label><input name="amrCount" type="number" min="1" value="50" required></div>
+    </div>
+    <label>Solution</label>
+    <select name="solution"><? solutions.forEach(function (s) { ?><option><?= s ?></option><? }); ?></select>
+    <div class="row">
+      <div><label>Project manager</label>
+        <select name="pm"><? pms.forEach(function (p) { ?><option><?= p ?></option><? }); ?></select></div>
+      <div><label>Site lead</label>
+        <select name="siteLead"><? leads.forEach(function (p) { ?><option><?= p ?></option><? }); ?></select></div>
+    </div>
+    <label>Planned start</label>
+    <input name="startDate" type="date" value="<?= defaultStart ?>" required>
+    <p class="hint"><i>✓</i> 9-phase baseline in working days (Polish holidays excluded) &nbsp; <i>✓</i> 7 standard folders
+      &nbsp; <i>✓</i> charter + SAT checklist &nbsp; <i>✓</i> PM email + Slack</p>
+    <button id="btn" type="submit">CREATE PROJECT</button>
+  </form>
+  <div id="status"></div>
+
+  <script>
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function submitForm(ev) {
+      ev.preventDefault();
+      var data = {};
+      new FormData(document.getElementById('f')).forEach(function (v, k) { data[k] = String(v).trim(); });
+      document.getElementById('btn').disabled = true;
+      document.getElementById('status').innerHTML = '<p class="busy">Creating folders, documents and schedule… (about 15–30 s)</p>';
+      google.script.run
+        .withSuccessHandler(function (r) {
+          document.getElementById('status').innerHTML =
+            '<div class="ok"><b>' + esc(r.id) + '</b> created: ' + esc(r.name) + '<br><br>' +
+            '<a href="' + r.folderUrl + '" target="_blank">Open project folder</a> · ' +
+            '<a href="' + r.charterUrl + '" target="_blank">Open charter</a><br><br>' +
+            'PM notified · dashboard refreshed · added to the support-request form.</div>';
+        })
+        .withFailureHandler(function (e) {
+          document.getElementById('btn').disabled = false;
+          document.getElementById('status').innerHTML = '<div class="err">' + esc(e.message) + '</div>';
+        })
+        .createProjectFromForm(data);
+    }
+  </script>
+</body>
+</html>

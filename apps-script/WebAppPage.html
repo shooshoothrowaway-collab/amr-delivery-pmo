@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMR Delivery Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Palette & type: graphite #252626/#313233, cool greys #edf0f2/#f0f5f7,
+     sky-blue accent #009eee, lime highlight #88ba00; Montserrat headings, Poppins body. */
+  :root {
+    color-scheme: light;
+    --bg: #f0f5f7; --surface: #ffffff; --surface-2: #edf0f2; --border: #dee3e5;
+    --ink: #252626; --ink-2: #4b4c4d; --ink-3: #6b6e70;
+    --graphite: #252626; --graphite-2: #313233;
+    --accent: #009eee; --accent-dark: #0086cc; --lime: #88ba00;
+    --series-1: #009eee;          /* in progress */
+    --planned: #b3e1fa;           /* not started */
+    --done: #c6cacc;              /* done (recessive) */
+    --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+    --good-bg: #eaf5d6; --warning-bg: #fdf1d6; --serious-bg: #fbe6dc; --critical-bg: #f8dddd; --neutral-bg: #edf0f2;
+    --shadow: 0 1px 2px rgba(37,38,38,.06), 0 4px 14px rgba(37,38,38,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #1c1d1d; --surface: #252626; --surface-2: #313233; --border: #3e3f40;
+      --ink: #f0f5f7; --ink-2: #c6cacc; --ink-3: #9a9d9f;
+      --series-1: #009fef; --planned: #0b4a6e; --done: #565859;
+      --good-bg: #24331a; --warning-bg: #3a2f12; --serious-bg: #3b2418; --critical-bg: #3d1c1c; --neutral-bg: #313233;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1c1d1d; --surface: #252626; --surface-2: #313233; --border: #3e3f40;
+    --ink: #f0f5f7; --ink-2: #c6cacc; --ink-3: #9a9d9f;
+    --series-1: #009fef; --planned: #0b4a6e; --done: #565859;
+    --good-bg: #24331a; --warning-bg: #3a2f12; --serious-bg: #3b2418; --critical-bg: #3d1c1c; --neutral-bg: #313233;
+    --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 Poppins, "Segoe UI", Arial, sans-serif; }
+  h1, h2, h3, .kpi .value, .btn, .pill, .st { font-family: Montserrat, Poppins, Arial, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px 48px; }
+  header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 -16px 22px;
+    padding: 16px 24px; background: var(--graphite); color: #fff; border-bottom: 3px solid var(--accent); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { font: 700 13px Montserrat, Arial, sans-serif; letter-spacing: .08em; color: #fff; padding: 6px 10px;
+    border: 2px solid var(--accent); border-radius: 4px; }
+  .logo b { color: var(--accent); }
+  h1 { font-size: 19px; margin: 0; letter-spacing: .01em; color: #fff; }
+  .sub { color: #c6cacc; font-size: 12px; }
+  .top .right { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .badge { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--graphite-2); color: #edf0f2; border: 1px solid #4b4c4d; white-space: nowrap; }
+  .badge.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); margin-right: 6px; vertical-align: 1px; }
+  .btn { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  header.top .btn { background: transparent; color: #fff; border-color: #565859; }
+  header.top .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  section { margin-top: 22px; }
+  h2 { font-size: 15px; margin: 0 0 10px; padding-left: 10px; border-left: 3px solid var(--accent); display: flex; align-items: baseline; gap: 10px; }
+  h2 .hint { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow); }
+
+  /* KPI tiles */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi { padding: 14px 16px; }
+  .kpi .label { color: var(--ink-2); font-size: 12px; }
+  .kpi .value { font-size: 30px; font-weight: 650; letter-spacing: -.02em; margin-top: 2px; }
+  .kpi .foot { color: var(--ink-3); font-size: 12px; }
+
+  /* Project cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .card { padding: 14px 16px; cursor: pointer; transition: border-color .15s; position: relative; }
+  .card:hover { border-color: var(--ink-3); }
+  .card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .card .row1 { display: flex; justify-content: space-between; align-items: center; }
+  .card .pid { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .card h3 { margin: 6px 0 0; font-size: 15px; }
+  .card .meta { color: var(--ink-2); font-size: 12px; margin: 2px 0 10px; }
+  .steps { display: flex; gap: 2px; margin-bottom: 6px; }
+  .steps i { flex: 1; height: 6px; border-radius: 2px; background: var(--planned); }
+  .steps i.done { background: var(--done); } .steps i.active { background: var(--series-1); } .steps i.late { background: var(--critical); }
+  .phase { font-size: 13px; font-weight: 600; }
+  .prog { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .prog .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+  .prog .bar span { display: block; height: 100%; background: var(--series-1); border-radius: 3px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-size: 12px; }
+  dt { color: var(--ink-3); } dd { margin: 0; color: var(--ink); }
+  .late-txt { color: var(--critical); font-weight: 600; }
+  .card a.folder { position: absolute; right: 14px; bottom: 12px; font-size: 12px; color: var(--series-1); text-decoration: none; }
+
+  /* Health pill: colour + icon + label, never colour alone */
+  .pill { font-size: 11px; font-weight: 700; letter-spacing: .03em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .pill.RED { background: var(--critical-bg); color: var(--ink); } .pill.RED::before { content: "▲ "; color: var(--critical); }
+  .pill.AMBER { background: var(--warning-bg); color: var(--ink); } .pill.AMBER::before { content: "◆ "; color: #c98500; }
+  .pill.GREEN { background: var(--good-bg); color: var(--ink); } .pill.GREEN::before { content: "● "; color: var(--good); }
+  .pill.PLANNED, .pill.DONE { background: var(--neutral-bg); color: var(--ink-2); } .pill.PLANNED::before { content: "○ "; } .pill.DONE::before { content: "✓ "; }
+
+  /* Timeline */
+  .tl { padding: 12px 16px 14px; overflow-x: auto; }
+  .tl-inner { min-width: 720px; position: relative; }
+  .tl-head, .tl-row { display: grid; grid-template-columns: 220px 1fr; align-items: center; }
+  .tl-head { height: 22px; font-size: 11px; color: var(--ink-3); }
+  .tl-months { position: relative; height: 100%; }
+  .tl-months span { position: absolute; top: 3px; padding-left: 4px; border-left: 1px solid var(--border); height: 18px; }
+  .tl-row { height: 30px; border-top: 1px solid var(--surface-2); }
+  .tl-row .lbl { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+  .tl-row .lbl small { color: var(--ink-3); }
+  .tl-track { position: relative; height: 100%; }
+  .seg { position: absolute; top: 8px; height: 14px; border-right: 2px solid var(--surface); }
+  .seg:first-child { border-radius: 4px 0 0 4px; } .seg.last { border-radius: 0 4px 4px 0; }
+  .seg.done { background: var(--done); } .seg.active { background: var(--series-1); }
+  .seg.planned { background: var(--planned); } .seg.late { background: var(--critical); }
+  .seg.slip { background: repeating-linear-gradient(45deg, var(--critical) 0 3px, transparent 3px 6px); opacity: .7; }
+  .today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); z-index: 2; pointer-events: none; }
+  .today::after { content: "today"; position: absolute; top: -2px; left: 4px; font-size: 10px; color: var(--accent); font-weight: 700; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); margin-top: 10px; }
+  .legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+  /* Risk matrix */
+  .two { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 12px; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  .matrix { padding: 14px 16px; }
+  .mx { display: grid; grid-template-columns: 22px repeat(5, 1fr); grid-template-rows: repeat(5, 54px) 22px; gap: 2px; }
+  .mx .cell { border-radius: 4px; padding: 3px; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; }
+  .z-low { background: var(--good-bg); } .z-med { background: var(--warning-bg); } .z-high { background: var(--serious-bg); } .z-crit { background: var(--critical-bg); }
+  .mx .ax { font-size: 11px; color: var(--ink-3); display: grid; place-items: center; }
+  .chip { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); cursor: default; }
+  .chip.sel { outline: 2px solid var(--accent); }
+  .axis-title { font-size: 11px; color: var(--ink-3); text-align: center; margin-top: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; font-weight: 600; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--surface-2); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .tbl { overflow-x: auto; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .lvl { font-weight: 700; font-size: 11px; white-space: nowrap; }
+  .lvl.Critical::before { content: "▲ "; color: var(--critical); } .lvl.High::before { content: "◆ "; color: var(--serious); }
+  .lvl.Medium::before { content: "■ "; color: #c98500; } .lvl.Low::before { content: "● "; color: var(--good); }
+  .muted { color: var(--ink-3); }
+  .st { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: var(--neutral-bg); color: var(--ink-2); }
+  .st.req { background: var(--warning-bg); color: var(--ink); } .st.req::before { content: "◆ "; color: #c98500; }
+  .st.reg { background: var(--surface-2); color: var(--ink); } .st.reg::before { content: "● "; color: var(--series-1); }
+  .st.brf { background: var(--good-bg); color: var(--ink); } .st.brf::before { content: "✓ "; color: var(--good); }
+  .st.done::before { content: "✓ "; }
+  .urgent { color: var(--critical); font-weight: 700; font-size: 11px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .overdue { color: var(--critical); font-weight: 600; }
+
+  #tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; padding: 6px 9px; border-radius: 6px; max-width: 280px; opacity: 0; transition: opacity .1s; }
+  #state { padding: 40px; text-align: center; color: var(--ink-3); }
+  footer { margin-top: 30px; color: var(--ink-3); font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">AMR<b>+</b>PMO</div>
+      <div><h1>AMR Delivery Portfolio</h1><div class="sub">Live project dashboard · demo with fictional data</div></div>
+    </div>
+    <div class="right">
+      <span class="badge live" id="updated">Loading…</span>
+      <span class="badge" id="demo" hidden>Demo mode</span>
+      <a class="btn" id="sheetLink" href="#" target="_blank">Open sheet</a>
+      <button class="btn" onclick="load()">Refresh</button>
+      <button class="btn" onclick="toggleTheme()" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <div id="state">Loading live data from Google Sheets…</div>
+  <main id="app" hidden>
+    <div class="kpis" id="kpis"></div>
+
+    <section>
+      <h2>Sites <span class="hint">Click a site to drill into its phases and risks</span></h2>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section>
+      <h2 id="tlTitle">Delivery timeline</h2>
+      <div class="panel tl"><div class="tl-inner" id="timeline"></div>
+        <div class="legend">
+          <span><i style="background:var(--done)"></i>Done</span>
+          <span><i style="background:var(--series-1)"></i>In progress</span>
+          <span><i style="background:var(--planned)"></i>Not started</span>
+          <span><i style="background:var(--critical)"></i>Late (past planned end)</span>
+          <span><i style="background:repeating-linear-gradient(45deg,var(--critical) 0 3px,transparent 3px 6px)"></i>Slip to today</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="riskTitle">Risks & issues</h2>
+      <div class="two">
+        <div class="panel matrix">
+          <div class="mx" id="matrix"></div>
+          <div class="axis-title">Probability →</div>
+        </div>
+        <div class="panel tbl"><table id="risks"></table></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>On-site support requests <span class="hint" id="reqHint"></span>
+        <a class="btn primary" id="formBtn" href="#" target="_blank" style="margin-left:auto">Request on-site support ↗</a></h2>
+      <div class="panel tbl"><table id="requests"></table></div>
+    </section>
+
+    <section>
+      <div class="two">
+        <div>
+          <h2>Due in the next 14 days</h2>
+          <div class="panel tbl"><table id="upcoming"></table></div>
+        </div>
+        <div>
+          <h2>Automation activity <span class="hint">emails & Slack sent by the hub</span></h2>
+          <div class="panel tbl"><table id="log"></table></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Portfolio project by Wessel Du Plessis · built with Google Apps Script · reads the PMO Google Sheet directly · auto-refreshes every 60 s</footer>
+</div>
+<div id="tip"></div>
+
+<script>
+  var DATA = null, SEL = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function D(s) { return s ? new Date(s + 'T00:00:00') : null; }
+  function fmtD(s) { if (!s) return '–'; var d = D(s); return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
+  function pct(x) { return Math.round((x || 0) * 100) + '%'; }
+
+  function load() {
+    if (window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(render).withFailureHandler(function (e) {
+        document.getElementById('state').hidden = false;
+        document.getElementById('state').textContent = 'Could not load data: ' + e.message;
+      }).getPortfolioData();
+    } else if (window.SAMPLE_DATA) {
+      render(window.SAMPLE_DATA); // static preview (GitHub)
+    }
+  }
+
+  function render(data) {
+    DATA = data;
+    document.getElementById('state').hidden = true;
+    document.getElementById('app').hidden = false;
+    document.getElementById('updated').textContent = 'Live · updated ' + data.generated;
+    document.getElementById('demo').hidden = !data.demo;
+    document.getElementById('sheetLink').href = data.sheetUrl || '#';
+    if (SEL && !data.projects.some(function (p) { return p.id === SEL; })) SEL = null;
+    renderKpis(); renderCards(); renderTimeline(); renderRisks(); renderRequests(); renderUpcoming(); renderLog();
+  }
+
+  function renderKpis() {
+    var P = DATA.projects, today = D(DATA.today);
+    var active = P.filter(function (p) { return p.health !== 'PLANNED' && p.health !== 'DONE'; });
+    var red = P.filter(function (p) { return p.health === 'RED'; });
+    var crit = DATA.risks.filter(function (r) { return r.status !== 'Closed' && r.score >= 15; });
+    var overdue = DATA.risks.filter(function (r) { return r.overdue; });
+    var onSite = (DATA.requests || []).filter(function (r) {
+      return r.status !== 'Cancelled' && r.start && D(r.start) <= today && D(r.end) >= today;
+    });
+    var next = P.filter(function (p) { return p.forecast && D(p.forecast) >= today; })
+      .sort(function (a, b) { return D(a.forecast) - D(b.forecast); })[0];
+    var tiles = [
+      ['Active sites', active.length, P.length + ' in portfolio'],
+      ['AMRs in delivery', active.reduce(function (s, p) { return s + p.amrs; }, 0), 'across active sites'],
+      ['Sites RED', red.length, red.map(function (p) { return p.city; }).join(', ') || 'none'],
+      ['Critical risks', crit.length, overdue.length + ' risk(s) overdue'],
+      ['Engineers on site', onSite.length, onSite.map(function (r) { return r.delegate.split(' ')[0] + ' @ ' + r.site; }).join(', ') || 'none today'],
+      ['Next go-live', next ? fmtD(next.forecast) : '–', next ? next.city + ' · ' + next.client : ''],
+    ];
+    document.getElementById('kpis').innerHTML = tiles.map(function (t) {
+      return '<div class="panel kpi"><div class="label">' + esc(t[0]) + '</div><div class="value">' + esc(t[1]) +
+        '</div><div class="foot">' + esc(t[2]) + '</div></div>';
+    }).join('');
+  }
+
+  function stepClass(ph) { return ph.status === 'Done' ? 'done' : ph.late ? 'late' : (ph.status === 'In progress' || ph.status === 'Blocked') ? 'active' : ''; }
+
+  function renderCards() {
+    var order = { RED: 0, AMBER: 1, GREEN: 2, PLANNED: 3, DONE: 4 };
+    var P = DATA.projects.slice().sort(function (a, b) { return order[a.health] - order[b.health]; });
+    document.getElementById('cards').innerHTML = P.map(function (p) {
+      var steps = p.phases.map(function (ph) { return '<i class="' + stepClass(ph) + '" data-tip="' + esc(ph.seq + '. ' + ph.name + ' — ' + (ph.late ? 'LATE' : ph.status)) + '"></i>'; }).join('');
+      var fc = p.daysLate ? '<span class="late-txt">' + fmtD(p.forecast) + ' (+' + p.daysLate + ' wd)</span>' : fmtD(p.forecast);
+      return '<article class="panel card' + (SEL === p.id ? ' sel' : '') + '" data-id="' + esc(p.id) + '">' +
+        '<div class="row1"><span class="pid">' + esc(p.id) + '</span><span class="pill ' + esc(p.health) + '">' + esc(p.health) + '</span></div>' +
+        '<h3>' + esc(p.client) + '</h3><div class="meta">' + esc(p.city) + ' · ' + esc(p.solution) + ' · ' + p.amrs + ' AMRs</div>' +
+        '<div class="steps">' + steps + '</div><div class="phase">' + esc(p.phase) + '</div>' +
+        '<div class="prog"><div class="bar"><span style="width:' + pct(p.progress) + '"></span></div>' + pct(p.progress) + '</div>' +
+        '<dl><dt>Go-live</dt><dd>' + fc + '</dd><dt>PM</dt><dd>' + esc(p.pm) + '</dd><dt>Site lead</dt><dd>' + esc(p.lead) + '</dd>' +
+        '<dt>Open risks</dt><dd>' + p.openRisks + '</dd></dl>' +
+        (p.folderUrl ? '<a class="folder" href="' + esc(p.folderUrl) + '" target="_blank" onclick="event.stopPropagation()">Folder ↗</a>' : '') +
+        '</article>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (el) {
+      el.onclick = function () { SEL = SEL === el.dataset.id ? null : el.dataset.id; renderCards(); renderTimeline(); renderRisks(); };
+    });
+  }
+
+  function renderTimeline() {
+    var P = DATA.projects, today = D(DATA.today);
+    var sel = SEL ? P.filter(function (p) { return p.id === SEL; })[0] : null;
+    document.getElementById('tlTitle').innerHTML = sel
+      ? 'Delivery timeline <span class="hint">' + esc(sel.id + ' ' + sel.client) + ' — phase detail · click the card again for all sites</span>'
+      : 'Delivery timeline <span class="hint">all sites · baseline phases</span>';
+    var all = []; P.forEach(function (p) { all = all.concat(p.phases); });
+    if (!all.length) { document.getElementById('timeline').innerHTML = '<p class="muted">No milestones yet.</p>'; return; }
+    var src = sel ? sel.phases : all;
+    var min = new Date(Math.min.apply(null, src.map(function (x) { return D(x.start); }).concat([today])));
+    var max = new Date(Math.max.apply(null, src.map(function (x) { return D(x.end); }).concat([today])));
+    min = new Date(min.getFullYear(), min.getMonth(), 1);
+    max = new Date(max.getFullYear(), max.getMonth() + 1, 1);
+    var span = max - min;
+    function x(d) { return ((d - min) / span * 100).toFixed(3) + '%'; }
+    function w(a, b) { return (Math.max(b - a, 86400000) / span * 100).toFixed(3) + '%'; }
+
+    var months = '', m = new Date(min);
+    while (m < max) {
+      months += '<span style="left:' + x(m) + '">' + m.toLocaleDateString('en-GB', { month: 'short' }) + (m.getMonth() === 0 ? ' ' + m.getFullYear() : '') + '</span>';
+      m = new Date(m.getFullYear(), m.getMonth() + 1, 1);
+    }
+
+    function segs(phases) {
+      return phases.map(function (ph, i) {
+        var s = D(ph.start), e = new Date(D(ph.end).getTime() + 86400000);
+        var cls = ph.status === 'Done' ? 'done' : ph.late ? 'late' : (ph.status === 'In progress' || ph.status === 'Blocked') ? 'active' : 'planned';
+        var tip = ph.seq + '. ' + ph.name + ' | ' + fmtD(ph.start) + ' → ' + fmtD(ph.end) + ' | ' + (ph.late ? 'LATE · ' : '') + ph.status + ' ' + pct(ph.pct) + (ph.notes ? ' | ' + ph.notes : '');
+        var out = '<div class="seg ' + cls + (i === phases.length - 1 ? ' last' : '') + '" style="left:' + x(s) + ';width:' + w(s, e) + '" data-tip="' + esc(tip) + '"></div>';
+        if (ph.late && today > e) out += '<div class="seg slip" style="left:' + x(e) + ';width:' + w(e, today) + '" data-tip="' + esc('Slip: ' + ph.name + ' still open past ' + fmtD(ph.end)) + '"></div>';
+        return out;
+      }).join('');
+    }
+
+    var rows = sel
+      ? sel.phases.map(function (ph) {
+          return '<div class="tl-row"><div class="lbl">' + ph.seq + '. ' + esc(ph.name) + ' <small>' + esc(ph.owner) + '</small></div><div class="tl-track">' + segs([ph]) + '</div></div>';
+        })
+      : P.map(function (p) {
+          return '<div class="tl-row"><div class="lbl"><span class="pill ' + esc(p.health) + '" style="margin-right:6px">' + esc(p.health[0]) + '</span>' + esc(p.city) + ' <small>' + esc(p.id) + '</small></div><div class="tl-track">' + segs(p.phases) + '</div></div>';
+        });
+
+    document.getElementById('timeline').innerHTML =
+      '<div class="tl-head"><div></div><div class="tl-months">' + months + '</div></div>' + rows.join('') +
+      '<div style="position:absolute;top:0;bottom:0;left:220px;right:0;pointer-events:none"><div class="today" style="left:' + x(today) + '"></div></div>';
+  }
+
+  function zone(s) { return s >= 15 ? 'z-crit' : s >= 10 ? 'z-high' : s >= 5 ? 'z-med' : 'z-low'; }
+
+  function renderRisks() {
+    var open = DATA.risks.filter(function (r) { return r.status !== 'Closed' && (!SEL || r.projectId === SEL); })
+      .sort(function (a, b) { return b.score - a.score; });
+    var closed = DATA.risks.filter(function (r) { return r.status === 'Closed' && (!SEL || r.projectId === SEL); }).length;
+    document.getElementById('riskTitle').innerHTML = 'Risks & issues <span class="hint">' + open.length + ' open · ' + closed + ' closed' + (SEL ? ' · ' + esc(SEL) : ' · all sites') + ' · score = probability × impact</span>';
+
+    var mx = '';
+    for (var imp = 5; imp >= 1; imp--) {
+      mx += '<div class="ax">' + imp + '</div>';
+      for (var p = 1; p <= 5; p++) {
+        var here = open.filter(function (r) { return r.p === p && r.i === imp; });
+        mx += '<div class="cell ' + zone(p * imp) + '">' + here.map(function (r) {
+          return '<span class="chip" data-tip="' + esc(r.id + ' · ' + r.title + ' | ' + r.projectId + ' · owner ' + r.owner + ' | score ' + r.score) + '">' + esc(r.id) + '</span>';
+        }).join('') + '</div>';
+      }
+    }
+    mx += '<div class="ax" style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px">Impact</div>';
+    for (var q = 1; q <= 5; q++) mx += '<div class="ax">' + q + '</div>';
+    document.getElementById('matrix').innerHTML = mx;
+
+    document.getElementById('risks').innerHTML =
+      '<tr><th>Risk</th><th>Site</th><th class="num">Score</th><th>Level</th><th>Owner</th><th>Due</th></tr>' +
+      (open.length ? open.map(function (r) {
+        var site = DATA.projects.filter(function (p) { return p.id === r.projectId; })[0];
+        return '<tr><td><b>' + esc(r.id) + '</b> ' + esc(r.title) + '<div class="muted">' + esc(r.mitigation) + '</div></td>' +
+          '<td>' + esc(site ? site.city : r.projectId) + '</td><td class="num">' + r.score + '</td>' +
+          '<td><span class="lvl ' + esc(r.level) + '">' + esc(r.level) + '</span></td><td>' + esc(r.owner) + '</td>' +
+          '<td class="' + (r.overdue ? 'overdue' : '') + '">' + fmtD(r.due) + (r.overdue ? ' · overdue' : '') + '</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="muted">No open risks.</td></tr>');
+  }
+
+  function renderRequests() {
+    var R = (DATA.requests || []).slice().sort(function (a, b) { return D(a.start) - D(b.start); });
+    var cls = { 'Registration requested': 'req', 'Registered': 'reg', 'Briefing sent': 'brf', 'Completed': 'done', 'Cancelled': '' };
+    var open = R.filter(function (r) { return r.status !== 'Completed' && r.status !== 'Cancelled'; });
+    var budget = open.reduce(function (s, r) { return s + r.budget; }, 0);
+    document.getElementById('reqHint').textContent = open.length + ' open · committed travel budget ' + budget.toLocaleString('en-GB') + ' PLN · Form → CS registration email → Slack to coordinator → briefing on "Registered"';
+    var fb = document.getElementById('formBtn');
+    if (DATA.formUrl) { fb.href = DATA.formUrl; fb.hidden = false; } else { fb.hidden = true; }
+    document.getElementById('requests').innerHTML =
+      '<tr><th>Request</th><th>Site</th><th>Delegate</th><th>On site</th><th>Type</th><th>Status</th><th class="num">Budget (PLN)</th></tr>' +
+      (R.length ? R.map(function (r) {
+        return '<tr><td><b>' + esc(r.id) + '</b>' + (r.urgency === 'Urgent' ? ' <span class="urgent">URGENT</span>' : '') + '<div class="muted">by ' + esc(r.requester) + '</div></td>' +
+          '<td>' + esc(r.site) + '<div class="muted">' + esc(r.client) + '</div></td><td>' + esc(r.delegate) + '</td>' +
+          '<td style="white-space:nowrap">' + fmtD(r.start) + ' → ' + fmtD(r.end) + '<div class="muted">' + r.days + ' days · ' + r.km + ' km</div></td>' +
+          '<td>' + esc(r.type) + '</td><td><span class="st ' + (cls[r.status] || '') + '">' + esc(r.status) + '</span></td>' +
+          '<td class="num">' + r.budget.toLocaleString('en-GB') + '</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="muted">No requests yet.</td></tr>');
+  }
+
+  function renderUpcoming() {
+    var today = D(DATA.today), horizon = new Date(today.getTime() + 14 * 86400000), rows = [];
+    DATA.projects.forEach(function (p) {
+      p.phases.forEach(function (ph) {
+        if (ph.status !== 'Done' && D(ph.end) <= horizon) rows.push({ p: p, ph: ph });
+      });
+    });
+    rows.sort(function (a, b) { return D(a.ph.end) - D(b.ph.end); });
+    document.getElementById('upcoming').innerHTML = '<tr><th>Milestone</th><th>Site</th><th>Planned end</th><th>Owner</th></tr>' +
+      (rows.length ? rows.map(function (r) {
+        return '<tr><td>' + esc(r.ph.name) + '</td><td>' + esc(r.p.city) + '</td><td class="' + (r.ph.late ? 'overdue' : '') + '">' +
+          fmtD(r.ph.end) + (r.ph.late ? ' · late' : '') + '</td><td>' + esc(r.ph.owner) + '</td></tr>';
+      }).join('') : '<tr><td colspan="4" class="muted">Nothing due.</td></tr>');
+  }
+
+  function renderLog() {
+    document.getElementById('log').innerHTML = '<tr><th>When</th><th>Channel</th><th>What</th><th>Result</th></tr>' +
+      (DATA.log.length ? DATA.log.map(function (l) {
+        return '<tr><td style="white-space:nowrap">' + esc(l.ts) + '</td><td>' + esc(l.channel) + '</td><td>' + esc(String(l.subject).slice(0, 90)) +
+          '<div class="muted">' + esc(l.to) + '</div></td><td class="muted">' + esc(l.result) + '</td></tr>';
+      }).join('') : '<tr><td colspan="4" class="muted">No activity yet.</td></tr>');
+  }
+
+  // Tooltip for any element with data-tip
+  var tip = document.getElementById('tip');
+  document.addEventListener('mousemove', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (!t) { tip.style.opacity = 0; return; }
+    tip.innerHTML = esc(t.getAttribute('data-tip')).split(' | ').join('<br>');
+    var x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+    tip.style.left = x + 'px'; tip.style.top = (e.clientY + 16) + 'px'; tip.style.opacity = 1;
+  });
+
+  function toggleTheme() {
+    var r = document.documentElement, dark = r.getAttribute('data-theme') === 'dark' ||
+      (!r.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    r.setAttribute('data-theme', dark ? 'light' : 'dark');
+    try { localStorage.setItem('theme', r.getAttribute('data-theme')); } catch (e) {}
+  }
+  try { var th = localStorage.getItem('theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}
+
+  load();
+  setInterval(load, 60000);
+</script>
+</body>
+</html>

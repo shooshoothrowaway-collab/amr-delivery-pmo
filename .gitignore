@@ -1,0 +1,8 @@
+# private working files (not part of the public portfolio)
+CLAUDE.md
+interview/
+tools/
+docs/screenshots/
+__pycache__/
+*.ico
+desktop.ini
